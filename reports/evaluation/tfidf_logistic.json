@@ -1,0 +1,163 @@
+{
+  "model_name": "TF-IDF + Logistic Regression",
+  "training_status": "trained",
+  "trained_at": "2026-11-26T06:20:34.505367+00:00",
+  "dataset": "datasets\\raw\\Sentences_AllAgree.txt",
+  "dataset_rows": 2259,
+  "removed_duplicate_rows": 5,
+  "train_rows": 1807,
+  "test_rows": 452,
+  "test_size": 0.2,
+  "random_state": 42,
+  "model_file": "artifacts\\models\\tfidf_logistic.joblib",
+  "accuracy": 0.8915929203539823,
+  "precision_macro": 0.8556743231868879,
+  "recall_macro": 0.8614711355730472,
+  "f1_macro": 0.8585247384865548,
+  "per_class": {
+    "negative": {
+      "precision": 0.8064516129032258,
+      "recall": 0.819672131147541,
+      "f1": 0.8130081300813008,
+      "support": 61
+    },
+    "neutral": {
+      "precision": 0.9416058394160584,
+      "recall": 0.9314079422382672,
+      "f1": 0.9364791288566243,
+      "support": 277
+    },
+    "positive": {
+      "precision": 0.8189655172413793,
+      "recall": 0.8333333333333334,
+      "f1": 0.8260869565217391,
+      "support": 114
+    }
+  },
+  "confusion_matrix": {
+    "labels": [
+      "negative",
+      "neutral",
+      "positive"
+    ],
+    "values": [
+      [
+        50,
+        2,
+        9
+      ],
+      [
+        7,
+        258,
+        12
+      ],
+      [
+        5,
+        14,
+        95
+      ]
+    ]
+  },
+  "incorrect_predictions": [
+    {
+      "sentence": "In September alone , the market declined by 10.2 percent year-on-year to 19.28 million liters .",
+      "actual": "negative",
+      "predicted": "positive"
+    },
+    {
+      "sentence": "In the fourth quarter of 2006 , OKO Banks expects the operating environment for Banking and Investment Services to remain similar to that in January-September 2006 .",
+      "actual": "neutral",
+      "predicted": "positive"
+    },
+    {
+      "sentence": "BasWare 's CEO Ilkka Sihvo comments in conjunction with the Interim Report : `` As a whole , BasWare succeeded well in the second quarter of 2007 .",
+      "actual": "positive",
+      "predicted": "neutral"
+    },
+    {
+      "sentence": "25 November 2010 - Finnish paints and coatings company Tikkurila Oyj ( HEL : TIK1V ) said today that Finnish state-owned investment company Solidium Oy sold its 14.7 % stake in the company for a total of EUR98m .",
+      "actual": "neutral",
+      "predicted": "positive"
+    },
+    {
+      "sentence": "The company also said that in Poland a profitability program has been launched at the Oborniki steel frame and sandwich panel plant .",
+      "actual": "positive",
+      "predicted": "neutral"
+    },
+    {
+      "sentence": "These financing arrangements will enable the company to ensure , in line with its treasury policy , that it has sufficient financial instruments at its disposal for its potential capital requirements .",
+      "actual": "positive",
+      "predicted": "neutral"
+    },
+    {
+      "sentence": "These moderate but significant changes resulted in a significant 24-32 % reduction in the estimated CVD risk .",
+      "actual": "positive",
+      "predicted": "neutral"
+    },
+    {
+      "sentence": "The company said that sales in the three months to the end of March slid to EUR86 .4 m US$ 113.4 m from EUR91 .2 m last year .",
+      "actual": "negative",
+      "predicted": "positive"
+    },
+    {
+      "sentence": "In 2008 Stockmann earned 3.398 million lats in profit on 48.012 million lats in turnover .",
+      "actual": "neutral",
+      "predicted": "negative"
+    },
+    {
+      "sentence": "Copper , lead and nickel also dropped ... HBOS ( HBOS ) plummeted 20 % to 70.3 pence after saying this year+\u00f3 ??",
+      "actual": "negative",
+      "predicted": "neutral"
+    },
+    {
+      "sentence": "Viking Line manages well with its current ferries .",
+      "actual": "positive",
+      "predicted": "neutral"
+    },
+    {
+      "sentence": "Its market share is 6 percent according to AC Nielsen 's 2008 data .",
+      "actual": "neutral",
+      "predicted": "positive"
+    },
+    {
+      "sentence": "Finland-based Elcoteq SE , a privately held provider of electronics manufacturing services to communications companies , said Thursday it signed a long-term manufacturing supply deal with communications equipment company Andrew Corp. .",
+      "actual": "positive",
+      "predicted": "neutral"
+    },
+    {
+      "sentence": "Combined net sales in 2006 were $ 27 million and EBITDA was $ 13.7 million .",
+      "actual": "neutral",
+      "predicted": "positive"
+    },
+    {
+      "sentence": "Finnish power supply solutions and systems provider Efore Oyj said its net loss widened to 3.2 mln euro $ 4.2 mln for the first quarter of fiscal 2006-2007 ending October 31 , 2007 from 900,000 euro $ 1.2 mln for the same period of fiscal 2005-06 .",
+      "actual": "negative",
+      "predicted": "positive"
+    },
+    {
+      "sentence": "Profit after taxes totaled EUR 12.1 mn .",
+      "actual": "neutral",
+      "predicted": "positive"
+    },
+    {
+      "sentence": "At the end of March 2009 , the company 's loans amounted to EUR 10.113 mn .",
+      "actual": "neutral",
+      "predicted": "negative"
+    },
+    {
+      "sentence": "However , sales volumes in the food industry are expected to remain at relatively good levels in Finland and in Scandinavia , Atria said .",
+      "actual": "positive",
+      "predicted": "neutral"
+    },
+    {
+      "sentence": "Unit costs for flight operations fell by 6.4 percent .",
+      "actual": "positive",
+      "predicted": "negative"
+    },
+    {
+      "sentence": "Cash flow from operations in January-December 2008 was a negative EUR 18.1 mn compared to EUR 39.0 mn in the corresponding period in 2007 .",
+      "actual": "negative",
+      "predicted": "positive"
+    }
+  ]
+}

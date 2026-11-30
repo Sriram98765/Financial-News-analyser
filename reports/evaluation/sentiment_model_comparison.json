@@ -1,0 +1,425 @@
+{
+  "dataset": "datasets\\raw\\Sentences_AllAgree.txt",
+  "evaluated_at": "2026-11-27T05:18:31.366726+00:00",
+  "dataset_rows": 2259,
+  "test_rows": 452,
+  "test_size": 0.2,
+  "random_state": 42,
+  "stratified": true,
+  "comparison_validity": "exploratory_only",
+  "finbert_revision": "0bc2ac10dda6929bcb1f77ccc43c7ec5c424f031",
+  "comparison_warning": "ProsusAI/finbert was fine-tuned on Financial PhraseBank. Its scores on this dataset may include training-data overlap and must not be treated as an independent comparison.",
+  "models": {
+    "TF-IDF + Logistic Regression": {
+      "model_id": "artifacts/models/tfidf_logistic.joblib",
+      "metrics": {
+        "accuracy": 0.8915929203539823,
+        "precision_macro": 0.8556743231868879,
+        "recall_macro": 0.8614711355730472,
+        "f1_macro": 0.8585247384865548,
+        "per_class": {
+          "negative": {
+            "precision": 0.8064516129032258,
+            "recall": 0.819672131147541,
+            "f1": 0.8130081300813008,
+            "support": 61
+          },
+          "neutral": {
+            "precision": 0.9416058394160584,
+            "recall": 0.9314079422382672,
+            "f1": 0.9364791288566243,
+            "support": 277
+          },
+          "positive": {
+            "precision": 0.8189655172413793,
+            "recall": 0.8333333333333334,
+            "f1": 0.8260869565217391,
+            "support": 114
+          }
+        },
+        "confusion_matrix": [
+          [
+            50,
+            2,
+            9
+          ],
+          [
+            7,
+            258,
+            12
+          ],
+          [
+            5,
+            14,
+            95
+          ]
+        ]
+      },
+      "incorrect_predictions": [
+        {
+          "sentence": "In September alone , the market declined by 10.2 percent year-on-year to 19.28 million liters .",
+          "actual": "negative",
+          "predicted": "positive"
+        },
+        {
+          "sentence": "In the fourth quarter of 2006 , OKO Banks expects the operating environment for Banking and Investment Services to remain similar to that in January-September 2006 .",
+          "actual": "neutral",
+          "predicted": "positive"
+        },
+        {
+          "sentence": "BasWare 's CEO Ilkka Sihvo comments in conjunction with the Interim Report : `` As a whole , BasWare succeeded well in the second quarter of 2007 .",
+          "actual": "positive",
+          "predicted": "neutral"
+        },
+        {
+          "sentence": "25 November 2010 - Finnish paints and coatings company Tikkurila Oyj ( HEL : TIK1V ) said today that Finnish state-owned investment company Solidium Oy sold its 14.7 % stake in the company for a total of EUR98m .",
+          "actual": "neutral",
+          "predicted": "positive"
+        },
+        {
+          "sentence": "The company also said that in Poland a profitability program has been launched at the Oborniki steel frame and sandwich panel plant .",
+          "actual": "positive",
+          "predicted": "neutral"
+        },
+        {
+          "sentence": "These financing arrangements will enable the company to ensure , in line with its treasury policy , that it has sufficient financial instruments at its disposal for its potential capital requirements .",
+          "actual": "positive",
+          "predicted": "neutral"
+        },
+        {
+          "sentence": "These moderate but significant changes resulted in a significant 24-32 % reduction in the estimated CVD risk .",
+          "actual": "positive",
+          "predicted": "neutral"
+        },
+        {
+          "sentence": "The company said that sales in the three months to the end of March slid to EUR86 .4 m US$ 113.4 m from EUR91 .2 m last year .",
+          "actual": "negative",
+          "predicted": "positive"
+        },
+        {
+          "sentence": "In 2008 Stockmann earned 3.398 million lats in profit on 48.012 million lats in turnover .",
+          "actual": "neutral",
+          "predicted": "negative"
+        },
+        {
+          "sentence": "Copper , lead and nickel also dropped ... HBOS ( HBOS ) plummeted 20 % to 70.3 pence after saying this year+\u00f3 ??",
+          "actual": "negative",
+          "predicted": "neutral"
+        },
+        {
+          "sentence": "Viking Line manages well with its current ferries .",
+          "actual": "positive",
+          "predicted": "neutral"
+        },
+        {
+          "sentence": "Its market share is 6 percent according to AC Nielsen 's 2008 data .",
+          "actual": "neutral",
+          "predicted": "positive"
+        },
+        {
+          "sentence": "Finland-based Elcoteq SE , a privately held provider of electronics manufacturing services to communications companies , said Thursday it signed a long-term manufacturing supply deal with communications equipment company Andrew Corp. .",
+          "actual": "positive",
+          "predicted": "neutral"
+        },
+        {
+          "sentence": "Combined net sales in 2006 were $ 27 million and EBITDA was $ 13.7 million .",
+          "actual": "neutral",
+          "predicted": "positive"
+        },
+        {
+          "sentence": "Finnish power supply solutions and systems provider Efore Oyj said its net loss widened to 3.2 mln euro $ 4.2 mln for the first quarter of fiscal 2006-2007 ending October 31 , 2007 from 900,000 euro $ 1.2 mln for the same period of fiscal 2005-06 .",
+          "actual": "negative",
+          "predicted": "positive"
+        },
+        {
+          "sentence": "Profit after taxes totaled EUR 12.1 mn .",
+          "actual": "neutral",
+          "predicted": "positive"
+        },
+        {
+          "sentence": "At the end of March 2009 , the company 's loans amounted to EUR 10.113 mn .",
+          "actual": "neutral",
+          "predicted": "negative"
+        },
+        {
+          "sentence": "However , sales volumes in the food industry are expected to remain at relatively good levels in Finland and in Scandinavia , Atria said .",
+          "actual": "positive",
+          "predicted": "neutral"
+        },
+        {
+          "sentence": "Unit costs for flight operations fell by 6.4 percent .",
+          "actual": "positive",
+          "predicted": "negative"
+        },
+        {
+          "sentence": "Cash flow from operations in January-December 2008 was a negative EUR 18.1 mn compared to EUR 39.0 mn in the corresponding period in 2007 .",
+          "actual": "negative",
+          "predicted": "positive"
+        },
+        {
+          "sentence": "Finnish flexible packaging manufacturer Suominen Corporation reports net sales of EUR 54.5 mn in the first quarter of 2008 , compared with EUR 54.3 mn a year earlier .",
+          "actual": "positive",
+          "predicted": "negative"
+        },
+        {
+          "sentence": "Tiimari operates 194 stores in six countries -- including its core Finnish market -- and generated a turnover of 76.5 mln eur in 2005 .",
+          "actual": "neutral",
+          "predicted": "positive"
+        },
+        {
+          "sentence": "Operating profit excluding restructuring costs grew to EUR 44.5 million from EUR 31.7 million while operating profit including restructuring costs showed even larger growth to EUR 38.5 million from EUR 7.4 million .",
+          "actual": "positive",
+          "predicted": "negative"
+        },
+        {
+          "sentence": "India 's trade with Russia currently stands at four billion dollars , growing 9.6 per cent in fiscal 2007 .",
+          "actual": "positive",
+          "predicted": "neutral"
+        },
+        {
+          "sentence": "The new factory working model and reorganisations would decrease Nokian Tyres ' costs in the factory by EUR 30 million ( USD 38.7 m ) .",
+          "actual": "positive",
+          "predicted": "neutral"
+        },
+        {
+          "sentence": "Cash flow from business operations totalled EUR 0.4 mn compared to a negative EUR 15.5 mn in the first half of 2008 .",
+          "actual": "positive",
+          "predicted": "negative"
+        },
+        {
+          "sentence": "Marathon now has a 4.6 percent stake in PLX , it said , according to Bloomberg .",
+          "actual": "neutral",
+          "predicted": "positive"
+        },
+        {
+          "sentence": "In the third quarter of fiscal 2008 Efore swung to a net loss of EUR 400,000 versus a net profit of EUR 200,000 for the corresponding period of fiscal 2007 .",
+          "actual": "negative",
+          "predicted": "positive"
+        },
+        {
+          "sentence": "The company reported net sales of 302 mln euro $ 441.6 mln and an operating margin of 16 pct in 2006 .",
+          "actual": "neutral",
+          "predicted": "positive"
+        },
+        {
+          "sentence": "After non-recurring items of EUR 177mn , profit amounted to EUR 20mn .",
+          "actual": "neutral",
+          "predicted": "negative"
+        },
+        {
+          "sentence": "Finnish airline Finnair has won a deal with the UK public sector to be the official airline for flights from London Heathrow to Osaka in Japan , as well as flights between Manchester in the UK and Helsinki in Finland .",
+          "actual": "positive",
+          "predicted": "neutral"
+        },
+        {
+          "sentence": "Ruukki Group calculates that it has lost EUR 4mn in the failed project .",
+          "actual": "negative",
+          "predicted": "positive"
+        },
+        {
+          "sentence": "Having a China based operation will not only enable us to fully leverage our resources and expertise in wireless solutions , but also strengthen our capability to offer industry-leading products for our customers in China . ''",
+          "actual": "positive",
+          "predicted": "neutral"
+        },
+        {
+          "sentence": "The EUR 0.7 million non-recurring expenses have been recorded for the third quarter .",
+          "actual": "neutral",
+          "predicted": "negative"
+        },
+        {
+          "sentence": "Pretax profit totalled EUR 2.0 mn , compared to a loss of EUR 159.2 mn in the fourth quarter of 2008 .",
+          "actual": "positive",
+          "predicted": "negative"
+        },
+        {
+          "sentence": "In 2008 , AVC Systemhaus had net sales of EUR 10 million USD 7.1 m .",
+          "actual": "neutral",
+          "predicted": "negative"
+        },
+        {
+          "sentence": "Systeemitiimi 's sales and project resources will also be strengthened , director Paul Skogberg said .",
+          "actual": "positive",
+          "predicted": "neutral"
+        },
+        {
+          "sentence": "ADP News - Apr 22 , 2009 - Finnish business information systems developer Solteq Oyj HEL : STQ1V said today its net loss widened to EUR 189,000 USD 245,000 for the first quarter of 2009 from EUR 10,000 for the same peri",
+          "actual": "negative",
+          "predicted": "positive"
+        },
+        {
+          "sentence": "The market share of Volkswagen passenger cars in Finland was 10.1 percent , Audi had a market share of 3.1 percent and Seat 's share was 0.9 percent .",
+          "actual": "neutral",
+          "predicted": "positive"
+        },
+        {
+          "sentence": "In the first quarter of 2008 , Sacanfil 's net sales totalled EUR 50.0 mn and its operating profit EUR 4.7 mn .",
+          "actual": "neutral",
+          "predicted": "negative"
+        },
+        {
+          "sentence": "Finnair 's passenger load factor , which measures the number of sold seats as a share of all available seats , dropped by 1.3 percentage points to 76.7 % in September .",
+          "actual": "negative",
+          "predicted": "neutral"
+        },
+        {
+          "sentence": "Biohit already services many current Genesis customers and the customer base is expected to expand as a result of this agreement .",
+          "actual": "positive",
+          "predicted": "neutral"
+        },
+        {
+          "sentence": "The company had net sales of EUR 19.8 mn and a pre-tax profit of EUR 1.8 mn in 2005 .",
+          "actual": "neutral",
+          "predicted": "positive"
+        },
+        {
+          "sentence": "In April-June 2008 , Scanfil 's net sales totalled EUR 58.7 mn and operating profit EUR 6.6 mn .",
+          "actual": "neutral",
+          "predicted": "negative"
+        },
+        {
+          "sentence": "Insurer Axa ( PAR : CS ) slid by 5.35 % to EUR 14.15 , after Citigroup and ING slashed their targets on the stock .",
+          "actual": "negative",
+          "predicted": "positive"
+        },
+        {
+          "sentence": "Rubin says he expects Capman to announce 1-2 additional transactions in 2009 .",
+          "actual": "neutral",
+          "predicted": "positive"
+        },
+        {
+          "sentence": "About 36 % of this came from Aspo Chemicals , 39 % from Aspo Shipping and 25 % from Aspo Systems .",
+          "actual": "neutral",
+          "predicted": "positive"
+        },
+        {
+          "sentence": "Seven-month sales of Ragutis , which is controlled by the Finnish brewery Olvi , declined by 11.2 percent , to 15.41 million liters , and the company held 9.89 percent of the market .",
+          "actual": "negative",
+          "predicted": "positive"
+        },
+        {
+          "sentence": "Citigroup , Inc ( NYSE : C ) has announced that its Global Transaction Services ( GTS ) business has been awarded a new mandate by Finland-based Pohjola Bank Group .",
+          "actual": "positive",
+          "predicted": "neutral"
+        }
+      ]
+    },
+    "FinBERT": {
+      "model_id": "ProsusAI/finbert",
+      "metrics": {
+        "accuracy": 0.9690265486725663,
+        "precision_macro": 0.9471922017376562,
+        "recall_macro": 0.9729099978645989,
+        "f1_macro": 0.9593174124266165,
+        "per_class": {
+          "negative": {
+            "precision": 0.9076923076923077,
+            "recall": 0.9672131147540983,
+            "f1": 0.9365079365079365,
+            "support": 61
+          },
+          "neutral": {
+            "precision": 1.0,
+            "recall": 0.9602888086642599,
+            "f1": 0.9797421731123389,
+            "support": 277
+          },
+          "positive": {
+            "precision": 0.9338842975206612,
+            "recall": 0.9912280701754386,
+            "f1": 0.9617021276595744,
+            "support": 114
+          }
+        },
+        "confusion_matrix": [
+          [
+            59,
+            0,
+            2
+          ],
+          [
+            5,
+            266,
+            6
+          ],
+          [
+            1,
+            0,
+            113
+          ]
+        ]
+      },
+      "incorrect_predictions": [
+        {
+          "sentence": "The company has decided to stop the operations of Ruukki Construction Division in Latvia and Lithuania , and concentrate the production and logistics in Parnu , Estonia in 2009 .",
+          "actual": "neutral",
+          "predicted": "negative"
+        },
+        {
+          "sentence": "In the fourth quarter of 2006 , OKO Banks expects the operating environment for Banking and Investment Services to remain similar to that in January-September 2006 .",
+          "actual": "neutral",
+          "predicted": "positive"
+        },
+        {
+          "sentence": "` Nordic infrastructure construction is one of our strategic growth areas .",
+          "actual": "neutral",
+          "predicted": "positive"
+        },
+        {
+          "sentence": "Another firm Air Liquide was exempted because it left the market in 1998 .",
+          "actual": "neutral",
+          "predicted": "negative"
+        },
+        {
+          "sentence": "Finnish power supply solutions and systems provider Efore Oyj said its net loss widened to 3.2 mln euro $ 4.2 mln for the first quarter of fiscal 2006-2007 ending October 31 , 2007 from 900,000 euro $ 1.2 mln for the same period of fiscal 2005-06 .",
+          "actual": "negative",
+          "predicted": "positive"
+        },
+        {
+          "sentence": "The facility will be used to refinance Citycon 's existing credit facility , the company said .",
+          "actual": "neutral",
+          "predicted": "positive"
+        },
+        {
+          "sentence": "A 2001 agreement expired earlier this month .",
+          "actual": "neutral",
+          "predicted": "negative"
+        },
+        {
+          "sentence": "`` These developments partly reflect the government 's higher activity in the field of dividend policy . ''",
+          "actual": "neutral",
+          "predicted": "positive"
+        },
+        {
+          "sentence": "Unit costs for flight operations fell by 6.4 percent .",
+          "actual": "positive",
+          "predicted": "negative"
+        },
+        {
+          "sentence": "According to Finnair Technical Services , the measure is above all due to the employment situation .",
+          "actual": "neutral",
+          "predicted": "positive"
+        },
+        {
+          "sentence": "Fortum needs a clear signal of commitment from the Government that the permit is available before the company will start the next round , Kuula says .",
+          "actual": "neutral",
+          "predicted": "positive"
+        },
+        {
+          "sentence": "The EUR 0.7 million non-recurring expenses have been recorded for the third quarter .",
+          "actual": "neutral",
+          "predicted": "negative"
+        },
+        {
+          "sentence": "ADP News - Apr 22 , 2009 - Finnish business information systems developer Solteq Oyj HEL : STQ1V said today its net loss widened to EUR 189,000 USD 245,000 for the first quarter of 2009 from EUR 10,000 for the same peri",
+          "actual": "negative",
+          "predicted": "positive"
+        },
+        {
+          "sentence": "The company reported a profit of 800,000 euro ($ 1.2 mln)on the sale of its Varesvuo Partners sub-group and a loss of 400,000 euro $ 623,000 caused by the sale of its program production subsidiary Oy Filmiteollisuus Fine Ab .",
+          "actual": "neutral",
+          "predicted": "negative"
+        }
+      ]
+    }
+  }
+}
