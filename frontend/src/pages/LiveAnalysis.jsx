@@ -1,39 +1,12 @@
 import { useMemo, useState } from 'react';
 import { RefreshCw, ExternalLink } from 'lucide-react';
-import { newsAPI, sentimentAPI } from '../services/api';
+import { useNewsData } from '../context/NewsDataContext';
 import LoadingState from '../components/common/LoadingState';
 import EmptyState from '../components/common/EmptyState';
 
 function LiveAnalysis() {
-  const [articles, setArticles] = useState([]);
-  const [predictions, setPredictions] = useState([]);
-  const [provider, setProvider] = useState('');
-  const [errors, setErrors] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const { articles, predictions, provider, errors, loading, refresh } = useNewsData();
   const [filters, setFilters] = useState({ company: 'All', sentiment: 'All', source: 'All' });
-
-  const refresh = async (selectedProvider = null) => {
-    setLoading(true);
-    setErrors([]);
-    try {
-      const news = await newsAPI.fetch(selectedProvider);
-      setArticles(news.data.articles);
-      setProvider(news.data.provider);
-      setErrors(news.data.errors || []);
-      if (news.data.articles.length) {
-        const sentiment = await sentimentAPI.predict(news.data.articles.map((article) => article.title), 'finbert');
-        setPredictions(sentiment.data.predictions);
-      } else {
-        setPredictions([]);
-      }
-    } catch (error) {
-      setErrors([error.response?.data?.detail || 'Unable to load live headlines.']);
-      setArticles([]);
-      setPredictions([]);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const companies = useMemo(() => ['All', ...new Set(articles.map((article) => article.company).filter(Boolean))], [articles]);
   const sources = useMemo(() => ['All', ...new Set(articles.map((article) => article.source).filter(Boolean))], [articles]);

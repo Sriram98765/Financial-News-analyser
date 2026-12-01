@@ -6,7 +6,7 @@
   :root { color-scheme: dark; font-family: Inter, "Segoe UI", sans-serif; }
   * { box-sizing: border-box; }
   html, body, #root { width: 100%; min-width: 0; min-height: 100%; margin: 0; }
-  body { background: #0B1220; color: #F9FAFB; }
+  body { background: #000000; color: #F9FAFB; }
   button, input, select { font: inherit; }
 }
 
@@ -17,9 +17,9 @@
   .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: #4B5563; }
 }
 
-.bg-app { background: #0B1220; }
+.bg-app { background: #000000; }
 .text-primary { color: #F9FAFB; }
-.sidebar { position: fixed; inset: 0 auto 0 0; z-index: 40; width: 256px; display: flex; flex-direction: column; background: #111827; border-right: 1px solid #374151; transition: width .22s ease; overflow: hidden; }
+.sidebar { position: fixed; inset: 0 auto 0 0; z-index: 40; width: 256px; display: flex; flex-direction: column; background: #000000; border-right: 1px solid #374151; transition: width .22s ease; overflow: hidden; }
 .sidebar.collapsed { width: 64px; }
 .sidebar-brand { height: 64px; display: flex; align-items: center; gap: 12px; padding: 0 16px; border-bottom: 1px solid #374151; }
 .brand-mark { width: 36px; height: 36px; flex: 0 0 36px; display: grid; place-items: center; border-radius: 8px; background: #3B82F6; color: white; font-weight: 800; }
@@ -27,9 +27,10 @@
 .sidebar nav { flex: 1; padding: 12px 8px; }
 .sidebar ul { list-style: none; margin: 0; padding: 0; }
 .sidebar li + li { margin-top: 4px; }
-.sidebar nav a { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 8px; color: #9CA3AF; text-decoration: none; border: 1px solid transparent; white-space: nowrap; }
+.sidebar nav a, .sidebar nav a.sidebar-link { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 8px; color: #9CA3AF; text-decoration: none; border: 1px solid transparent; white-space: nowrap; }
 .sidebar nav a:hover { color: #F9FAFB; background: #273449; }
 .sidebar nav a.active { color: #DBEAFE; background: #1E3A5F; border-color: #2563EB; }
+.sidebar nav a:focus-visible { outline: 2px solid #60A5FA; outline-offset: 2px; }
 .sidebar nav a span { margin: 0; }
 .sidebar.collapsed .brand-name, .sidebar.collapsed nav a span { display: none; }
 .sidebar.collapsed .sidebar-brand { padding-inline: 14px; }
@@ -41,7 +42,7 @@
 
 .main-shell { width: calc(100% - 256px); min-height: 100vh; margin-left: 256px; transition: width .22s ease, margin-left .22s ease; }
 .main-shell.sidebar-collapsed { width: calc(100% - 64px); margin-left: 64px; }
-.app-header { position: sticky; top: 0; z-index: 30; height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; background: #111827; border-bottom: 1px solid #374151; }
+.app-header { position: sticky; top: 0; z-index: 30; height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; background: #000000; border-bottom: 1px solid #374151; }
 .app-header h1 { margin: 0; font-size: 20px; }
 .app-header > div { display: flex; align-items: center; gap: 12px; color: #9CA3AF; }
 .page-content { width: 100%; max-width: none; padding: 24px; }
@@ -62,6 +63,7 @@
 .metric-card { min-height: 112px; display: flex; flex-direction: column; justify-content: center; padding: 18px; background: #1F2937; border: 1px solid #374151; border-radius: 10px; }
 .metric-card span { color: #9CA3AF; font-size: 13px; }
 .metric-card strong { margin-top: 8px; font-size: 24px; }
+.home-page .metric-card .text-slate-900 { color: #F9FAFB; }
 .feature-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; }
 .feature-card { min-height: 180px; display: block; padding: 18px; color: inherit; text-decoration: none; background: #1F2937; border: 1px solid #374151; border-radius: 10px; }
 .feature-card:hover { border-color: #3B82F6; }

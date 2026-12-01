@@ -6,10 +6,11 @@ import CSVAnalysis from './pages/CSVAnalysis';
 import StockAnalysis from './pages/StockAnalysis';
 import ModelLab from './pages/ModelLab';
 import Settings from './pages/Settings';
+import { NewsDataProvider } from './context/NewsDataContext';
 
 function App() {
   return (
-    <Routes>
+    <NewsDataProvider><Routes>
       <Route element={<MainLayout />}>
         <Route path="/" element={<Home />} />
         <Route path="/live-analysis" element={<LiveAnalysis />} />
@@ -18,7 +19,7 @@ function App() {
         <Route path="/model-lab" element={<ModelLab />} />
         <Route path="/settings" element={<Settings />} />
       </Route>
-    </Routes>
+    </Routes></NewsDataProvider>
   );
 }
 
