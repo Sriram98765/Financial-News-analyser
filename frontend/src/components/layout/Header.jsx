@@ -38,10 +38,7 @@ function Header() {
       <h1>{title}</h1>
 
       <div className="flex items-center gap-4">
-        <StatusBadge
-          label={finbertLoaded ? 'FinBERT Loaded' : 'FinBERT Not Loaded'}
-          variant={finbertLoaded ? 'success' : 'warning'}
-        />
+        
         <div className="flex items-center gap-1.5 text-sm text-slate-500">
           <Clock size={14} />
           <span>
