@@ -1,75 +1,51 @@
-# Financial News Intelligence & Stock Analysis
+# FinPulse
 
-FinPulse is a React and FastAPI financial analytics application. The React workspace provides Home, Live Analysis, CSV Analysis, Stock Analysis, Model Lab, and Settings pages. Live articles, CSV imports, sentiment, historical stock prices, and model evaluation are exposed through FastAPI while preserving the existing ML/NLP modules.
+FinPulse is a React and FastAPI financial news and market research workspace. Its four primary pages are Overview, Financial Newsroom, Company Insights, and Settings. FinBERT is the sole sentiment model. Its labels describe article tone; they do not verify claims or predict prices.
 
-The left navigation starts hidden. Use the `☰` control in the header or press **Alt+Shift+M** to slide it open or closed. The state is saved in the page URL (`?sidebar=open` or `?sidebar=closed`) and restored after reload.
-
-## Windows setup
-
-Use Python 3.12 for the single project environment. In VS Code, open the command palette, choose **Python: Select Interpreter**, then select `.venv\Scripts\python.exe`. `.vscode/settings.json` sets this interpreter by default.
+## Run locally
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m pip install https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
 if (!(Test-Path .env)) { Copy-Item .env.example .env }
-Start the FastAPI backend:
-
-```powershell
 .\.venv\Scripts\python.exe -m uvicorn backend.main:app --reload
 ```
 
-In a second terminal, start the React frontend:
+In a second terminal:
 
 ```powershell
 cd frontend
 npm install
 npm run dev
 ```
-```
 
-FinBERT runs on CPU by default. Its model is cached on first load, so that first load requires network access and several hundred megabytes of storage. Its upstream weights are CC BY-NC-SA 4.0 and restricted to non-commercial use.
+Run backend tests with `\.venv\Scripts\python.exe -m unittest discover -s tests -v`; build the frontend with `npm run build` from `frontend`. FinBERT downloads its weights on first inference if they are not already cached. The upstream weights are CC BY-NC-SA 4.0 and restricted to non-commercial use.
 
-Run the app tests with:
+## Newsroom
 
-```powershell
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
-```
+The Financial Newsroom independently fetches optional NewsAPI, NewsData.io, configured general RSS/Atom (`RSS_FEEDS`), optional company investor-relations feeds (`IR_RSS_FEEDS`), and optional regulatory feeds (`REGULATORY_RSS_FEEDS`). NewsAPI and NewsData.io require server-side keys. NewsData.io requests use the `/api/1/news` endpoint and `X-ACCESS-KEY` authentication. Feed access, availability, attribution, and reuse terms vary by publisher. The app does not scrape publisher pages: full article text is shown only when the publisher feed supplies it; otherwise it labels the available text as a summary and links to the source.
 
-The optional API can run in another terminal:
+News is filtered using financial terms and categories, deduplicated by canonical URL, and near-duplicate headlines are grouped where practical. The featured priority score uses recency, financial text relevance, and source metadata. It does not measure verification or factual importance. Source and provider status are displayed in the newsroom. Its in-memory feed and sentiment cache are cleared when the backend restarts.
 
-```powershell
-.\.venv\Scripts\python.exe -m uvicorn backend.main:app --reload
-```
+Configure provider settings in the backend `.env`, never in frontend `VITE_*` variables. NewsAPI and NewsData.io plan limits apply. RSS terms remain publisher-specific. The optional IR and regulatory feed lists are explicit user configuration; they are not automatically discovered.
 
-## News providers
+`GET /api/news/status` reports NewsData.io configuration, connection status, last HTTP status, sanitized provider message, request endpoint, and last successful fetch timestamp. NewsData.io retries 429 and 5xx responses up to two times, respecting `Retry-After` when present. API keys are never returned to the frontend.
 
-Set `NEWS_PROVIDER=rss` or `NEWS_PROVIDER=newsapi` in `.env`. `RSS_FEEDS` accepts a comma, semicolon, or newline separated list. The example file includes CNBC and MarketWatch; feeds can fail due to publisher, network, or regional availability. The app reports fetch errors and does not insert sample articles. NewsAPI uses `https://newsapi.org/v2/everything` and the `NEWS_API_KEY` header; if NewsAPI is unavailable or returns no results, configured RSS feeds are tried.
+## Company and market data
 
-The dashboard shows each article's publisher/source and whether it arrived through RSS or NewsAPI, with its original link and publication time when provided by the feed/API. URL and normalized-title deduplication runs before display. Refresh is manual by default. Settings can enable periodic refresh while Live Dashboard or Live Financial News is open.
+`POST /api/company/insights` (also `/api/news/insights`) resolves a company, returns only matching company news, and separately requests price bars and a latest quote. Search identities include Apple, Microsoft, and Reliance Industries; other names use provider search and require a selected candidate. A company news failure does not substitute general financial news.
 
-## Sentiment and company detection
+US equities use Alpaca via `alpaca-py`. Set `ALPACA_API_KEY` and `ALPACA_SECRET_KEY`; `ALPACA_DATA_FEED=iex` is the default. Daily history uses `1Day`; supported intraday bars are `1Min`, `5Min`, `15Min`, and `1Hour`. IEX is venue-limited rather than consolidated US SIP coverage. Alpaca Basic historical bars may not include the latest 15 minutes; quote availability and feed entitlements depend on the account.
 
-New live articles are classified with **ProsusAI/finbert**. Each prediction displays the model, top-class probability, and prediction time separately from the article-fetch time. The probability is uncalibrated. If FinBERT cannot load or infer, the app shows an error and does not substitute a fabricated label. TF-IDF + Logistic Regression remains available for CSV sample analysis and offline baseline evaluation.
+Indian equities use NSE's MCP services. Bhavcopy provides daily end-of-day history; CM Market currently provides quotes but did not expose intraday bars during verification. CM Market quotes are reported about 1–3 minutes behind trading. Unsupported operations produce an unavailable status instead of fabricated bars. Review the [NSE data usage policy](https://www.nseindia.com/static/market-data/nse-data-policy) and [NSE terms](https://www.nse.in/static/nse-terms-of-use) for restrictions on redistribution and use.
 
-spaCy `en_core_web_sm` extracts organizations from live articles. Organization detection is not proof that an entity is publicly listed. Company Analysis searches Yahoo Finance for equity candidates; users review the candidate and explicitly confirm a ticker association.
+Stock responses include source, exchange, market, currency, interval, timestamp, and available delay/coverage metadata. Historical bars are cached for six hours, intraday bars for one minute, and quotes briefly. News/sentiment-to-return comparisons are descriptive correlations; association does not establish causation.
 
-Financial PhraseBank training reads `datasets/raw/Sentences_AllAgree.txt`, removes duplicate records, and saves the TF-IDF pipeline and evaluation report under `artifacts/models/` and `reports/evaluation/`. Model Lab reports its held-out metrics, confusion matrix, and errors. FinBERT and TF-IDF can be compared on the same stratified split; this comparison is exploratory because FinBERT was fine-tuned on Financial PhraseBank and may have seen overlapping examples.
+## Other details
 
-## Market history and direction estimates
-
-Yahoo Finance daily historical bars are loaded with yfinance. Stock Analysis shows Open, High, Low, Close, daily close change, adjusted close, and the date of the latest returned bar. These are **historical daily data**, not live exchange quotes or intraday prices. No API key is needed. For example, enter `RELIANCE.NS`, `INFY.NS`, or `TCS.NS` in Stock Analysis.
-
-The separate direction training script uses only adjusted price history, not Financial PhraseBank sentiment labels or news. It creates next-session labels, performs chronological train/validation/test splitting, excludes labels whose target date crosses a train/validation boundary, and compares Logistic Regression and Random Forest settings using validation only. The final test set is evaluated once. Direction estimates stay disabled unless the saved model was trained with this target-date split and its test accuracy exceeds the majority-class baseline. A model that does not beat the baseline is experimental and must not be described as reliable.
-
-Train only when you can retrieve usable historical data from Yahoo Finance:
-
-```powershell
-.\.venv\Scripts\python.exe -m backend.training.stock_direction
-```
-
-The retrained holdout accuracy is 50.28%, below the majority baseline (51.24%); macro F1 is 0.502 versus the majority baseline's 0.339. The classifier is marked experimental and is not eligible to produce a direction estimate. A news-driven direction model would require a licensed historical news corpus with verified ticker mappings and publication-time alignment.
-
-## Configuration and privacy
-
-MongoDB persistence is optional. Configure `MONGODB_URI` to archive live article analyses and refresh history. Settings reports connection state without displaying the URI. `.env` is ignored by Git; do not commit it. Never paste secret values into logs or reports. CSV imports remain session-only.
+- `GET /api/newsroom/feed`, `/categories`, `/sources`, and `/article/{article_id}` provide feed, filters, source metadata, and reading details; `POST /api/newsroom/refresh` starts an asynchronous refresh.
+- MongoDB persistence is optional. Settings do not expose secret values.
+- `.env` is ignored by Git. Keep credentials only in that server-side file.
+- spaCy organization extraction does not confirm that an entity is publicly listed.
+- The NLP Evaluation Lab reads `datasets/raw/Sentences_AllAgree.txt` (`sentence@label`, 2,264 labeled rows). Its Run evaluation action applies the fixed pretrained FinBERT model to a deterministic 20% test slice (454 rows), reports accuracy, per-class precision/recall/F1, and a confusion matrix, and performs no training.
+- See [FUNCTIONALITY_AUDIT.md](docs/FUNCTIONALITY_AUDIT.md) for the tested feature matrix and dated live-provider results.

@@ -1,87 +1,30 @@
-import { Link } from 'react-router-dom';
-import { Activity, FileText, TrendingUp, Brain, ArrowRight, RefreshCw, ExternalLink } from 'lucide-react';
-import MetricCard from '../components/common/MetricCard';
-import { useNewsData } from '../context/NewsDataContext';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowRight, ExternalLink, Search, Activity } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { newsroomAPI, stocksAPI } from '../services/api';
 import LoadingState from '../components/common/LoadingState';
 import EmptyState from '../components/common/EmptyState';
 
-const features = [
-  { to: '/live-analysis', title: 'Live Analysis', description: 'Fetch financial news and run FinBERT sentiment analysis.', icon: Activity },
-  { to: '/csv-analysis', title: 'CSV Analysis', description: 'Upload article headlines for TF-IDF sentiment classification.', icon: FileText },
-  { to: '/stock-analysis', title: 'Stock Analysis', description: 'Review historical OHLC and adjusted closing prices.', icon: TrendingUp },
-  { to: '/model-lab', title: 'Model Lab', description: 'Inspect verified evaluation metrics and model limitations.', icon: Brain },
-];
-
 function Home() {
-  const { articles, predictions, provider, errors, loading, lastUpdated, refresh } = useNewsData();
-  const counts = predictions.reduce((total, prediction) => {
-    const label = prediction.label?.toLowerCase();
-    if (Object.hasOwn(total, label)) total[label] += 1;
-    return total;
-  }, { positive: 0, negative: 0, neutral: 0 });
-  const analyzed = Math.min(articles.length, predictions.length);
-  return (
-    <div className="home-page">
-      <section className="hero-panel">
-        <div>
-          <span className="eyebrow">FINANCIAL INTELLIGENCE PLATFORM</span>
-          <h2>Financial News. Market Insights. Smarter Analysis.</h2>
-          <p>Research financial news, article tone, company mentions, and historical market context from one workspace.</p>
-          <Link className="primary-action" to="/live-analysis">Start live analysis <ArrowRight size={16} /></Link>
-        </div>
-      </section>
-
-      <div className="toolbar home-news-toolbar">
-        <div><h2>Latest financial news</h2><p>Provider: {provider === 'newsapi' ? 'NewsAPI' : provider === 'rss fallback' ? 'RSS fallback' : provider === 'rss' ? 'RSS' : 'Loading'} · Last successful refresh: {lastUpdated ? lastUpdated.toLocaleString() : 'Not yet refreshed'}</p></div>
-        <button className="primary-action" onClick={() => refresh()} disabled={loading}><RefreshCw size={16} /> {loading ? 'Refreshing…' : 'Refresh news'}</button>
-      </div>
-      {errors.length > 0 && <div className="error-banner">{errors.join(' ')}</div>}
-      <section className="metric-grid">
-        <MetricCard title="Articles analyzed" value={analyzed} subtitle="FinBERT analyzed" />
-        <MetricCard title="Positive articles" value={counts.positive} subtitle="FinBERT sentiment" />
-        <MetricCard title="Negative articles" value={counts.negative} subtitle="FinBERT sentiment" />
-        <MetricCard title="Neutral articles" value={counts.neutral} subtitle="FinBERT sentiment" />
-      </section>
-
-      {loading && articles.length === 0 && <LoadingState message="Fetching financial news and analyzing sentiment…" />}
-      {!loading && articles.length === 0 && <EmptyState title="No analyzed articles yet" description="Refresh to retrieve current financial news from the configured provider." />}
-      {articles.length > 0 && <div className="article-list home-article-list">
-        {articles.slice(0, 5).map((article, index) => {
-          const prediction = predictions[index];
-          return <article className="article-card" key={article.url || `${article.title}-${index}`}>
-            <div><div className="article-meta"><span>{article.source || 'Source unavailable'}</span><span>{article.published_at ? new Date(article.published_at).toLocaleString() : 'Publication time unavailable'}</span></div>
-              <h3>{article.title}</h3>
-            </div>
-            <div className="article-actions">
-              {prediction && <span className={`sentiment-badge ${prediction.label?.toLowerCase()}`}>FinBERT {prediction.label} · {(prediction.score * 100).toFixed(1)}%</span>}
-              {article.url && <a href={article.url} target="_blank" rel="noreferrer"><ExternalLink size={16} /> Source</a>}
-            </div>
-          </article>;
-        })}
-      </div>}
-
-      <section>
-        <div className="section-heading">
-          <span>WORKSPACE</span>
-          <h2>Analysis tools</h2>
-        </div>
-        <div className="feature-grid">
-          {features.map(({ to, title, description, icon: Icon }) => (
-            <Link key={to} className="feature-card" to={to}>
-              <div className="feature-icon"><Icon size={20} /></div>
-              <h3>{title}</h3>
-              <p>{description}</p>
-              <span className="feature-link">Open <ArrowRight size={14} /></span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <aside className="disclaimer-banner">
-        News sentiment describes article tone; it does not predict stock direction. Market history is historical data, not a live exchange quote.
-      </aside>
-    </div>
-  );
+  const [feed, setFeed] = useState(null); const [error, setError] = useState(''); const [companyQuery, setCompanyQuery] = useState('');
+  const [ticker, setTicker] = useState(''); const [period, setPeriod] = useState('1mo'); const [prices, setPrices] = useState([]); const [chartError, setChartError] = useState(''); const [chartLoading, setChartLoading] = useState(false); const navigate = useNavigate();
+  useEffect(() => { let active = true; newsroomAPI.feed({ page: 1, page_size: 20, sort: 'newest' }).then(({ data }) => active && setFeed(data)).catch((err) => active && setError(err.response?.data?.detail || 'Latest coverage could not be loaded.')); return () => { active = false; }; }, []);
+  const counts = (feed?.items || []).reduce((result, item) => { const label = item.sentiment?.toLowerCase(); if (label && Object.hasOwn(result, label)) result[label] += 1; return result; }, { positive: 0, neutral: 0, negative: 0 });
+  const analyzed = Object.values(counts).reduce((sum, value) => sum + value, 0);
+  const sentimentRows = useMemo(() => [['Positive', counts.positive, 'positive'], ['Neutral', counts.neutral, 'neutral'], ['Negative', counts.negative, 'negative']], [counts]);
+  const chart = async (event) => { event.preventDefault(); if (!ticker.trim()) return; setChartLoading(true); setChartError(''); try { const { data } = await stocksAPI.history(ticker.trim().toUpperCase(), period, undefined, undefined, 'US'); setPrices(data.rows || []); } catch (err) { setPrices([]); setChartError(err.response?.data?.detail || 'Market activity could not be loaded.'); } finally { setChartLoading(false); } };
+  const analyzeCompany = (event) => { event.preventDefault(); if (companyQuery.trim()) navigate(`/company-insights?company=${encodeURIComponent(companyQuery.trim())}`); };
+  return <div className="overview-page">
+    <header className="internal-page-header"><div><span className="eyebrow">FINPULSE WORKSPACE</span><h1>Overview</h1><p>Market coverage and model-generated tone in one focused view.</p></div><div className="header-status"><span className="status-live">● Data workspace</span><small>{feed?.fetched_at ? `Updated ${new Date(feed.fetched_at).toLocaleString()}` : 'Waiting for provider data'}</small></div></header>
+    <form className="overview-command" onSubmit={analyzeCompany}><Search size={17}/><input value={companyQuery} onChange={(event) => setCompanyQuery(event.target.value)} placeholder="Search a company or ticker" aria-label="Search a company or ticker"/><button className="primary-action">Analyze company <ArrowRight size={15}/></button></form>
+    {error && <div className="error-banner">{error}</div>}
+    <section className="summary-strip"><div><span>ARTICLES ANALYZED</span><strong>{feed ? analyzed : '—'}</strong><small>Current feed page</small></div><div><span>POSITIVE TONE</span><strong>{counts.positive}</strong><small>FinBERT labels</small></div><div><span>NEUTRAL TONE</span><strong>{counts.neutral}</strong><small>FinBERT labels</small></div><div><span>NEGATIVE TONE</span><strong>{counts.negative}</strong><small>FinBERT labels</small></div></section>
+    <div className="overview-grid"><section className="terminal-section market-activity"><div className="section-title"><div><span className="eyebrow">MARKET ACTIVITY</span><h2>{ticker ? `${ticker.toUpperCase()} price history` : 'Explore market activity'}</h2></div><form className="inline-command" onSubmit={chart}><input value={ticker} onChange={(event) => setTicker(event.target.value)} placeholder="Ticker e.g. AAPL"/><select value={period} onChange={(event) => setPeriod(event.target.value)}><option value="1mo">1 month</option><option value="3mo">3 months</option><option value="6mo">6 months</option><option value="1y">1 year</option></select><button className="secondary-action" disabled={chartLoading}>{chartLoading ? 'Loading…' : 'Load'}</button></form></div>{chartError && <div className="error-banner">{chartError}</div>}{prices.length ? <div className="overview-chart"><ResponsiveContainer width="100%" height="100%"><LineChart data={prices}><CartesianGrid stroke="#26364c" strokeDasharray="3 3"/><XAxis dataKey="date" minTickGap={35}/><YAxis domain={['auto','auto']}/><Tooltip/><Line dataKey="close" stroke="#60A5FA" strokeWidth={2} dot={false}/></LineChart></ResponsiveContainer></div> : <div className="section-empty"><Activity size={22}/><p>Search a ticker to view available historical market data.</p></div>}</section>
+      <section className="terminal-section sentiment-panel"><div className="section-title"><div><span className="eyebrow">FINBERT SENTIMENT</span><h2>Coverage distribution</h2></div><span className="data-count">{analyzed} analyzed</span></div><div className="sentiment-bars">{sentimentRows.map(([label, value, tone]) => <div className="sentiment-row" key={label}><div><span>{label}</span><b>{value}</b></div><div className="bar-track"><i className={tone} style={{ width: `${analyzed ? (value / analyzed) * 100 : 0}%` }}/></div></div>)}</div><p className="model-note">Tone describes article language. It is not a truthfulness assessment or price forecast.</p></section></div>
+    <section className="terminal-section coverage-section"><div className="section-title"><div><span className="eyebrow">LATEST COVERAGE</span><h2>Financial headlines</h2></div><Link className="text-action" to="/newsroom">Open newsroom <ArrowRight size={15}/></Link></div>{!feed && !error && <LoadingState message="Loading latest coverage…"/>}{feed?.items?.length ? <div className="overview-feed">{feed.items.slice(0, 6).map((item) => <article key={item.article_id}><div className="feed-main"><div className="article-meta"><span>{item.source || item.provider || 'Publisher unavailable'}</span><span>{item.published_at ? new Date(item.published_at).toLocaleString() : 'Time unavailable'}</span></div><h3><Link to={`/newsroom/article/${item.article_id}`}>{item.title}</Link></h3><p>{item.content || 'Publisher summary not supplied.'}</p></div><div className="feed-side">{item.sentiment ? <span className={`sentiment-badge ${item.sentiment}`}>FinBERT {item.sentiment}</span> : <span className="sentiment-pending">Analysis pending</span>}{item.url && <a href={item.url} target="_blank" rel="noreferrer">Original <ExternalLink size={13}/></a>}</div></article>)}</div> : feed && <EmptyState title="No newsroom stories yet" description="Open the newsroom to refresh configured financial sources."/>}</section>
+    <section className="provider-line"><div><span className="eyebrow">PROVIDER STATUS</span><strong>News source availability</strong></div>{(feed?.provider_status || []).length ? feed.provider_status.map((item) => <span key={item.source} className={`provider-state ${item.status}`}>{item.source} · {item.status}</span>) : <span className="model-note">Provider status is available in the newsroom.</span>}<Link to="/newsroom">View sources <ArrowRight size={14}/></Link></section>
+    <aside className="disclaimer-banner">FinPulse presents sourced provider data and FinBERT tone analysis for research. It does not provide investment advice.</aside>
+  </div>;
 }
-
 export default Home;

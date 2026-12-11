@@ -7,6 +7,7 @@ import httpx
 from backend.models.article import Article
 from backend.services.news import (
     deduplicate_articles,
+    company_relevance,
     fetch_news,
     parse_rss_feed,
 )
@@ -22,6 +23,47 @@ RSS_CONTENT = b"""<?xml version="1.0" encoding="UTF-8"?>
 
 
 class NewsServiceTests(unittest.TestCase):
+    def test_company_relevance_rejects_fruit_and_accepts_apple_company_context(self):
+        fruit = Article(title="Apple pie recipes for autumn")
+        earnings = Article(title="Apple shares rise after earnings beat")
+        self.assertFalse(company_relevance(fruit, "Apple Inc.", "AAPL", ["Apple"])[0])
+        self.assertTrue(company_relevance(earnings, "Apple Inc.", "AAPL", ["Apple"])[0])
+
+    def test_company_news_query_is_scoped_and_provider_failures_are_isolated(self):
+        from backend.services.news import fetch_company_news
+        with patch.dict("os.environ", {"NEWS_API_KEY": "", "NEWSDATA_API_KEY": "", "RSS_FEEDS": ""}):
+            with patch("backend.services.news._newsdata_articles", side_effect=Exception("offline")):
+                articles, statuses, errors = fetch_company_news("Apple Inc.", "AAPL", ["Apple"])
+        self.assertEqual(articles, [])
+        self.assertEqual({row["source"] for row in statuses}, {"NewsAPI", "NewsData.io", "RSS"})
+        self.assertTrue(any(row["status"] == "not_configured" for row in statuses))
+
+    def test_parses_newsdata_articles_into_common_schema(self):
+        request = httpx.Request("GET", "https://newsdata.io/api/1/news")
+        payload = {"status": "success", "results": [{
+            "title": "ACME expands operations", "description": "Company update",
+            "source_name": "Example News", "pubDate": "2026-11-26T10:00:00Z",
+            "link": "https://example.com/acme",
+        }]}
+        with patch("backend.services.news.httpx.get", return_value=httpx.Response(200, json=payload, request=request)):
+            from backend.services.news import _newsdata_articles
+            articles = _newsdata_articles("test-key", '"ACME"')
+        self.assertEqual(articles[0].provider, "newsdata")
+        self.assertEqual(articles[0].source, "Example News")
+        self.assertEqual(articles[0].published_at, datetime(2026, 11, 26, 10, 0, tzinfo=timezone.utc))
+
+    def test_newsdata_failure_does_not_discard_rss_results(self):
+        request = httpx.Request("GET", "https://feeds.example.test/rss")
+        def fake_get(url, **kwargs):
+            if "newsdata.io" in url:
+                raise httpx.ConnectError("unavailable", request=httpx.Request("GET", url))
+            return httpx.Response(200, content=RSS_CONTENT, request=request)
+        with patch.dict("os.environ", {"NEWSDATA_API_KEY": "test-key"}, clear=False):
+            with patch("backend.services.news.httpx.get", side_effect=fake_get):
+                result = fetch_news(provider="rss", rss_feeds=["https://feeds.example.test/rss"])
+        self.assertEqual(len(result.articles), 1)
+        self.assertTrue(any("NewsData.io failed" in error for error in result.errors))
+
     def test_parses_rss_article_metadata(self):
         articles = parse_rss_feed(RSS_CONTENT)
 
@@ -54,6 +96,8 @@ class NewsServiceTests(unittest.TestCase):
 
         def fake_get(url, **kwargs):
             requested.append(url)
+            if "newsdata.io" in url:
+                return httpx.Response(200, json={"status": "success", "results": []}, request=httpx.Request("GET", url))
             self.assertTrue(kwargs["follow_redirects"])
             self.assertIsInstance(kwargs["timeout"], httpx.Timeout)
             return httpx.Response(200, content=RSS_CONTENT, request=request)
@@ -63,13 +107,15 @@ class NewsServiceTests(unittest.TestCase):
                 provider="rss",
                 rss_feeds=["https://one.example.test/rss", "https://two.example.test/rss"],
             )
-        self.assertEqual(len(requested), 2)
+        self.assertEqual(sum("newsdata.io" not in url for url in requested), 2)
         self.assertEqual(len(result.articles), 1)
 
     def test_falls_back_to_rss_when_newsapi_request_fails(self):
         request = httpx.Request("GET", "https://feeds.example.test/rss")
 
         def fake_get(url, **kwargs):
+            if "newsdata.io" in url:
+                return httpx.Response(200, json={"status": "success", "results": []}, request=httpx.Request("GET", url))
             if url.startswith("https://newsapi.org"):
                 raise httpx.ConnectError("unavailable", request=request)
             return httpx.Response(200, content=RSS_CONTENT, request=request)
@@ -102,6 +148,8 @@ class NewsServiceTests(unittest.TestCase):
         }
 
         def fake_get(url, **kwargs):
+            if "newsdata.io" in url:
+                return httpx.Response(200, json={"status": "success", "results": []}, request=httpx.Request("GET", url))
             self.assertNotIn("test-key", str(kwargs.get("params")))
             self.assertEqual(kwargs["headers"]["X-Api-Key"], "test-key")
             return httpx.Response(200, json=payload, request=request)
@@ -123,6 +171,8 @@ class NewsServiceTests(unittest.TestCase):
         request = httpx.Request("GET", "https://newsapi.org/v2/everything")
 
         def fake_get(url, **kwargs):
+            if "newsdata.io" in url:
+                return httpx.Response(200, json={"status": "success", "results": []}, request=httpx.Request("GET", url))
             return httpx.Response(
                 401,
                 json={

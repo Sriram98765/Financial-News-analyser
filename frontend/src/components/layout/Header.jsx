@@ -1,37 +1,24 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Clock } from 'lucide-react';
-import StatusBadge from '../common/StatusBadge';
-import { modelsAPI } from '../../services/api';
 
 const pageTitles = {
-  '/': 'Dashboard',
-  '/live-analysis': 'Live Analysis',
-  '/csv-analysis': 'CSV Analysis',
-  '/stock-analysis': 'Stock Analysis',
-  '/model-lab': 'Model Lab',
-  '/settings': 'Settings',
+  '/app': 'Overview',
+  '/newsroom': 'Financial Newsroom',
+  '/company-insights': 'Company Insights',
+  '/settings': 'Settings', '/history': 'History', '/assistant': 'Financial Assistant', '/nlp-lab': 'NLP Evaluation Lab',
 };
 
 function Header() {
   const location = useLocation();
   const [time, setTime] = useState(new Date());
-  const [modelStatus, setModelStatus] = useState(null);
 
   useEffect(() => {
     const timer = setInterval(() => setTime(new Date()), 30000);
     return () => clearInterval(timer);
   }, []);
 
-  useEffect(() => {
-    modelsAPI
-      .status()
-      .then((res) => setModelStatus(res.data))
-      .catch(() => {});
-  }, [location.pathname]);
-
-  const title = pageTitles[location.pathname] || 'FinPulse';
-  const finbertLoaded = modelStatus?.finbert === true;
+  const title = location.pathname.startsWith('/newsroom') ? 'Financial Newsroom' : (pageTitles[location.pathname] || 'FinPulse');
 
   return (
     <header className="app-header">

@@ -1,25 +1,27 @@
 import { NavLink } from 'react-router-dom';
 import {
   Home,
-  Activity,
-  FileText,
-  TrendingUp,
-  Brain,
+  Newspaper,
+  Search,
   Settings,
   PanelLeftClose,
   PanelLeftOpen,
+  History,
+  Bot,
+  FlaskConical,
 } from 'lucide-react';
 
 const navItems = [
-  { to: '/', label: 'Home', icon: Home },
-  { to: '/live-analysis', label: 'Live Analysis', icon: Activity },
-  { to: '/csv-analysis', label: 'CSV Analysis', icon: FileText },
-  { to: '/stock-analysis', label: 'Stock Analysis', icon: TrendingUp },
-  { to: '/model-lab', label: 'Model Lab', icon: Brain },
+  { to: '/app', label: 'Overview', icon: Home },
+  { to: '/newsroom', label: 'Financial Newsroom', icon: Newspaper },
+  { to: '/company-insights', label: 'Company Insights', icon: Search },
+  { to: '/history', label: 'History', icon: History },
+  { to: '/assistant', label: 'Financial Assistant', icon: Bot },
+  { to: '/nlp-lab', label: 'NLP Evaluation Lab', icon: FlaskConical },
   { to: '/settings', label: 'Settings', icon: Settings },
 ];
 
-function Sidebar({ collapsed, onToggle }) {
+function Sidebar({ collapsed, onToggle, onLogout }) {
   return (
     <aside className={`sidebar ${collapsed ? 'collapsed' : ''}`}>
       {/* Brand */}
@@ -54,6 +56,7 @@ function Sidebar({ collapsed, onToggle }) {
 
       {/* Collapse toggle */}
       <div className="border-t border-slate-200 p-2">
+        <button onClick={onLogout} className="sidebar-logout">Logout</button>
         <button
           onClick={onToggle}
           className="flex items-center justify-center w-full gap-2 px-3 py-2 rounded-lg text-sm text-slate-500 hover:bg-slate-50 hover:text-slate-700 transition-colors"

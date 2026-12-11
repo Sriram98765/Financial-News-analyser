@@ -1,60 +1,62 @@
 import re
 from collections import defaultdict
-from datetime import date, timedelta
-from pathlib import Path
+from datetime import date
 from typing import Sequence
 
 import pandas as pd
-import yfinance as yf
-from curl_cffi.requests.exceptions import RequestException
-from yfinance.exceptions import YFException
+import numpy as np
+from backend.services.stock_providers.stock_router import legacy_history_frame, search_symbol
 
 from backend.models.article import Article
 
-ROOT = Path(__file__).resolve().parents[2]
 HISTORY_PERIODS = ("1mo", "3mo", "6mo", "1y", "2y", "5y")
-_TICKER_RE = re.compile(r"(?=.*[A-Z0-9])[A-Z0-9.^=-]{1,20}")
 _SENTIMENT_SCORE = {"negative": -1, "neutral": 0, "positive": 1}
+
+# Curated identities prevent ambiguous company/ticker resolution across exchanges.
+COMPANY_IDENTITIES = {
+    "aapl": {"name": "Apple Inc.", "ticker": "AAPL", "aliases": ["Apple", "Apple Inc"]},
+    "apple": {"name": "Apple Inc.", "ticker": "AAPL", "aliases": ["Apple", "Apple Inc"]},
+    "msft": {"name": "Microsoft Corporation", "ticker": "MSFT", "aliases": ["Microsoft"]},
+    "microsoft": {"name": "Microsoft Corporation", "ticker": "MSFT", "aliases": ["Microsoft"]},
+    "reliance industries": {"name": "Reliance Industries Limited", "ticker": "RELIANCE.NS", "aliases": ["Reliance Industries", "RIL"]},
+    "reliance industries limited": {"name": "Reliance Industries Limited", "ticker": "RELIANCE.NS", "aliases": ["Reliance Industries", "RIL"]},
+    "reliance.ns": {"name": "Reliance Industries Limited", "ticker": "RELIANCE.NS", "aliases": ["Reliance Industries", "RIL"]},
+}
+
+
+def resolve_company_identity(query: str) -> dict[str, object] | None:
+    """Resolve a known name/ticker; unknown names require candidate selection."""
+    cleaned = query.strip()
+    known = COMPANY_IDENTITIES.get(cleaned.casefold())
+    if known:
+        return {**known, "aliases": list(known["aliases"])}
+    candidates = find_company_ticker_candidates(cleaned)
+    exact = [item for item in candidates if item["symbol"].casefold() == cleaned.casefold()]
+    if len(exact) == 1:
+        selected = exact[0]
+        return {"name": selected["name"], "ticker": selected["symbol"], "aliases": [cleaned], "candidates": candidates}
+    return None
 
 
 class StockDataError(ValueError):
     pass
 
 
-def find_company_ticker_candidates(company: str) -> list[dict[str, str]]:
-    """Find Yahoo Finance equity symbols for a human to review."""
+def find_company_ticker_candidates(company: str, market: str | None = None) -> list[dict[str, str]]:
+    """Search Alpaca/NSE and return candidates with explicit market metadata."""
     query = company.strip()
     if not query:
         return []
     try:
-        cache_path = ROOT / ".cache" / "yfinance"
-        cache_path.mkdir(parents=True, exist_ok=True)
-        yf.set_tz_cache_location(str(cache_path))
-        results = yf.Search(
-            query,
-            max_results=8,
-            news_count=0,
-            lists_count=0,
-            include_cb=False,
-        ).quotes or []
-    except (RequestException, YFException, OSError, ValueError) as exc:
-        raise StockDataError(
-            f"Ticker search could not be completed ({type(exc).__name__})."
-        ) from exc
-
-    candidates = []
-    for item in results:
-        if not isinstance(item, dict) or item.get("quoteType") != "EQUITY":
-            continue
-        symbol = item.get("symbol")
-        if not isinstance(symbol, str) or not _TICKER_RE.fullmatch(symbol.upper()):
-            continue
-        candidates.append({
-            "symbol": symbol.upper(),
-            "name": str(item.get("longname") or item.get("shortname") or "Name unavailable"),
-            "exchange": str(item.get("exchDisp") or item.get("exchange") or "Exchange unavailable"),
-        })
-    return candidates
+        result = search_symbol(query, market)
+    except Exception as exc:
+        raise StockDataError(f"Symbol search failed ({type(exc).__name__}).") from exc
+    candidates = result["candidates"]
+    if not candidates and result["provider_errors"]:
+        raise StockDataError("; ".join(result["provider_errors"]))
+    return [{"symbol": item["symbol"], "name": item.get("company") or item["symbol"],
+             "exchange": item.get("exchange", "Unknown"), "market": item["market"],
+             "currency": item.get("currency", "USD" if item["market"] == "US" else "INR")} for item in candidates]
 
 
 def fetch_stock_history(
@@ -62,10 +64,10 @@ def fetch_stock_history(
     period: str = "1y",
     start: date | None = None,
     end: date | None = None,
+    market: str | None = None,
+    exchange: str | None = None,
 ) -> pd.DataFrame:
     symbol = ticker.strip().upper()
-    if not _TICKER_RE.fullmatch(symbol):
-        raise StockDataError("Enter a valid ticker symbol.")
     if (start is None) != (end is None):
         raise StockDataError("Choose both a start and end date.")
     if start is not None and end is not None and start > end:
@@ -74,40 +76,9 @@ def fetch_stock_history(
         raise StockDataError("Choose a supported historical period.")
 
     try:
-        cache_path = ROOT / ".cache" / "yfinance"
-        cache_path.mkdir(parents=True, exist_ok=True)
-        yf.set_tz_cache_location(str(cache_path))
-        options = {"interval": "1d", "auto_adjust": False}
-        if start is not None and end is not None:
-            options.update(start=start.isoformat(), end=(end + timedelta(days=1)).isoformat())
-        else:
-            options["period"] = period
-        history = yf.Ticker(symbol).history(**options)
-    except (RequestException, YFException, OSError, ValueError) as exc:
-        raise StockDataError(
-            f"Historical prices could not be fetched ({type(exc).__name__})."
-        ) from exc
-
-    if history.empty or "Close" not in history:
-        raise StockDataError(f"No historical prices were returned for {symbol}.")
-
-    close = pd.to_numeric(history["Close"], errors="coerce").sort_index()
-    close = close.dropna()
-    if close.empty:
-        raise StockDataError(f"No valid closing prices were returned for {symbol}.")
-
-    prices = pd.DataFrame(index=close.index)
-    for column in ("Open", "High", "Low", "Close"):
-        if column in history:
-            prices[column.lower()] = pd.to_numeric(history[column], errors="coerce").reindex(close.index)
-    prices["daily_change"] = close.diff()
-    adjusted = history["Adj Close"] if "Adj Close" in history else history["Close"]
-    prices["adjusted_close"] = pd.to_numeric(adjusted, errors="coerce").reindex(close.index)
-    prices["daily_change_pct"] = close.pct_change().mul(100)
-    if "Volume" in history:
-        prices["volume"] = pd.to_numeric(history["Volume"], errors="coerce").reindex(close.index)
-    prices.index.name = "date"
-    return prices
+        return legacy_history_frame(symbol, period, start, end, market, exchange)
+    except StockDataError:
+        raise
 
 
 def match_articles_to_company(
@@ -155,3 +126,40 @@ def aggregate_daily_sentiment(
         }
         for day, scores in sorted(daily.items())
     ]
+
+
+def compare_sentiment_to_returns(
+    daily_sentiment: Sequence[dict], prices: pd.DataFrame,
+) -> dict:
+    """Pearson correlation of same-date mean article tone and daily close returns."""
+    if "close" not in prices:
+        return {"method": "Pearson correlation; daily mean FinBERT tone (-1/0/1) vs close-to-close return", "sample_size": 0, "date_range": None, "correlation": None, "warning": "Closing prices unavailable. Correlation does not establish causation."}
+    returns = pd.to_numeric(prices["close"], errors="coerce").pct_change()
+    price_by_day = {idx.date(): float(value) for idx, value in returns.items() if pd.notna(value)}
+    pairs = [
+        (float(item["average_sentiment"]), price_by_day[item["date"]])
+        for item in daily_sentiment
+        if item["date"] in price_by_day and item.get("article_count", 0) > 0
+    ]
+    result = {"method": "Pearson correlation; daily mean FinBERT tone (-1/0/1) vs close-to-close return", "sample_size": len(pairs), "date_range": None, "correlation": None, "warning": "Correlation does not establish causation; this is descriptive historical analysis."}
+    if pairs:
+        days = sorted(item["date"] for item in daily_sentiment if item["date"] in price_by_day)
+        result["date_range"] = {"start": days[0], "end": days[-1]}
+    if len(pairs) >= 3:
+        left, right = zip(*pairs)
+        if np.std(left) > 0 and np.std(right) > 0:
+            result["correlation"] = float(np.corrcoef(left, right)[0, 1])
+    if len(pairs) >= 3:
+        lagged = []
+        sentiment_by_day = {item["date"]: float(item["average_sentiment"]) for item in daily_sentiment}
+        sorted_days = sorted(price_by_day)
+        for previous, current in zip(sorted_days, sorted_days[1:]):
+            if previous in sentiment_by_day and current in price_by_day:
+                lagged.append((sentiment_by_day[previous], price_by_day[current]))
+        result["lagged_sample_size"] = len(lagged)
+        result["lagged_correlation"] = None
+        if len(lagged) >= 3 and np.std([x[0] for x in lagged]) > 0 and np.std([x[1] for x in lagged]) > 0:
+            result["lagged_correlation"] = float(np.corrcoef(*zip(*lagged))[0, 1])
+    if len(pairs) < 3:
+        result["warning"] += " At least three matching dates are required."
+    return result
